@@ -8,7 +8,7 @@ import { useResizeObserver, useSessionStorage } from '@vueuse/core'
 import { computed, h, nextTick, reactive, ref, watch } from 'vue'
 
 import JobCard from '@/components/JobCard.vue'
-import { defaultFormData, useConf } from '@/composables/conf'
+import { baseFormData, useConf } from '@/composables/conf'
 import { parseFiltering, parseGreeting } from '@/composables/useApplying/utils'
 import type { GreetingResult } from '@/composables/useApplying/utils'
 import { useHelper } from '@/composables/useHelper'
@@ -76,7 +76,7 @@ const isDirty = computed(() => JSON.stringify(draftSnapshot()) !== savedSnapshot
 defineExpose({ save: savePrompt, isDirty })
 
 function inputExample(json = false) {
-  message.value = jsonClone(defaultFormData[props.data].prompt)
+  message.value = jsonClone(baseFormData[props.data].prompt)
   if (props.data === 'aiGreeting' && json) {
     message.value[0]!.content += `\n\n## 输出格式（覆盖前面的 outputformat）\n仅输出 JSON 对象，不要 Markdown 或其他文字，字段遵循：\n${greetingJsonTemplate}\n成功示例：{"greeting":"您好，我具备相关开发经验，希望进一步交流。","reason":"岗位与求职者经历匹配","abilities":["TypeScript","Vue"]}\n拒绝示例：{"error":"岗位要求与求职者经历不符","reason":"缺少岗位必需的能力"}\n只根据真实求职者信息分析，不能虚构能力。成功时省略 error；不适合投递时返回非空 error。`
   }

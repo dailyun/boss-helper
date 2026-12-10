@@ -48,3 +48,9 @@ declare const __APP_VERSION__: string
  * 未提供时为 null，扩展行为与上游完全一致（需在 UI 手动配置模型）。
  */
 declare const __AI_SEED__: import('@/composables/useModel/seed').AiSeed | null
+
+/**
+ * 构建期由 wxt.config.ts 从仓库根目录的 conf-seed.local.json 注入。
+ * 生效优先级：用户已保存配置 > 本预置 > 上游 defaultFormData。
+ */
+declare const __CONF_SEED__: import('@/types/formData').FormData | null

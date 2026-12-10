@@ -15,8 +15,13 @@ const matches = ['*://zhipin.com/*', '*://*.zhipin.com/*']
  * 该文件被 .gitignore 排除；不存在时 __AI_SEED__ 注入为 null，扩展行为与上游一致。
  */
 const AI_SEED_FILE = resolve(__dirname, 'ai-seed.local.json')
+/** 本地个人求职偏好（筛选规则 / 提示词 / 延迟 / 投递上限），同样被 .gitignore 排除 */
+const CONF_SEED_FILE = resolve(__dirname, 'conf-seed.local.json')
 const aiSeed = existsSync(AI_SEED_FILE)
   ? (JSON.parse(readFileSync(AI_SEED_FILE, 'utf8')) as Record<string, unknown>)
+  : null
+const confSeed = existsSync(CONF_SEED_FILE)
+  ? (JSON.parse(readFileSync(CONF_SEED_FILE, 'utf8')) as Record<string, unknown>)
   : null
 
 /**
@@ -31,6 +36,11 @@ if (aiSeed) {
   const models = Array.isArray(aiSeed.models) ? aiSeed.models.length : 0
   console.warn(
     `\x1b[35m[ai-seed]\x1b[0m 已注入 ${models} 个预置模型（密钥仅存在于本地构建产物，勿分享 .output/）`,
+  )
+}
+if (confSeed) {
+  console.warn(
+    `\x1b[36m[conf-seed]\x1b[0m 已注入 ${Object.keys(confSeed).length} 项预置配置（优先级低于用户已保存配置）`,
   )
 }
 if (!KEEP_OFFICIAL_EXT_KEY) {
@@ -79,6 +89,7 @@ export default defineConfig({
     define: {
       __APP_VERSION__: JSON.stringify(version),
       __AI_SEED__: JSON.stringify(aiSeed),
+      __CONF_SEED__: JSON.stringify(confSeed),
     },
     ssr: {
       noExternal: [

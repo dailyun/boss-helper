@@ -10,8 +10,10 @@ import { logger } from '@/utils/logger'
 
 import { useAccounts } from '../useAccounts'
 import { defaultFormData } from './info'
+import { baseFormData } from './seed'
 
 export * from './info'
+export * from './seed'
 
 export const appearanceConf = useStorageAsync(
   'appearance-conf',
@@ -35,7 +37,7 @@ export const appearanceConf = useStorageAsync(
 )
 
 const isLoading = ref(true)
-const formData: FormData = reactive(jsonClone(defaultFormData))
+const formData: FormData = reactive(jsonClone(baseFormData))
 const selectedPresets = useSessionStorage<Record<string, string>>('HelperPresets', {})
 const accountState = useAccounts()
 const formDataPreset = computed({
@@ -92,9 +94,9 @@ const FROM_VERSION: [string, (from: Partial<FormData>) => Partial<FormData>][] =
         }
       } else {
         from.aiFiltering = {
-          ...defaultFormData.aiFiltering,
+          ...baseFormData.aiFiltering,
           ...from.aiFiltering,
-          prompt: defaultFormData.aiFiltering.prompt,
+          prompt: baseFormData.aiFiltering.prompt,
         }
       }
       if (from.aiGreeting?.prompt) {
@@ -108,9 +110,9 @@ const FROM_VERSION: [string, (from: Partial<FormData>) => Partial<FormData>][] =
         }
       } else {
         from.aiGreeting = {
-          ...defaultFormData.aiGreeting,
+          ...baseFormData.aiGreeting,
           ...from.aiGreeting,
-          prompt: defaultFormData.aiGreeting.prompt,
+          prompt: baseFormData.aiGreeting.prompt,
         }
       }
       if (from.jobAddress) {
@@ -167,7 +169,7 @@ export const useConf = () => {
       await accountState.init()
       let from = await counter.storageGet<Partial<FormData>>(formDataKey(), {})
       from = (await formDataHandler(from)) ?? from
-      const data = deepmerge<FormData>(defaultFormData, from)
+      const data = deepmerge<FormData>(baseFormData, from)
       Object.assign(formData, data)
     } catch (e) {
       toast.add({
@@ -200,7 +202,7 @@ export const useConf = () => {
   }
 
   async function confReload() {
-    const v = deepmerge<FormData>(defaultFormData, await counter.storageGet(formDataKey(), {}))
+    const v = deepmerge<FormData>(baseFormData, await counter.storageGet(formDataKey(), {}))
     deepmerge(formData, v, { clone: false })
     logger.debug('formData已重置')
     toast.add({
@@ -210,7 +212,7 @@ export const useConf = () => {
   }
 
   async function confExport() {
-    const data = deepmerge<FormData>(defaultFormData, await counter.storageGet(formDataKey(), {}))
+    const data = deepmerge<FormData>(baseFormData, await counter.storageGet(formDataKey(), {}))
     exportJson(data, '打招呼配置')
   }
 
@@ -241,7 +243,7 @@ export const useConf = () => {
         'delayDeliveryPageNext',
       ].reduce(
         (result, key) => {
-          result[key] = defaultFormData[key as keyof FormData]
+          result[key] = baseFormData[key as keyof FormData]
           return result
         },
         {} as Record<string, any>,
@@ -256,7 +258,7 @@ export const useConf = () => {
   }
 
   function confDelete() {
-    deepmerge(formData, defaultFormData, { clone: false })
+    deepmerge(formData, baseFormData, { clone: false })
     logger.debug('formData已清空')
     toast.add({
       title: '配置清空成功, 不会自动保存, 请手动保存或重载恢复',
@@ -306,6 +308,7 @@ export const useConf = () => {
     confRecommend,
     formDataKey,
     defaultFormData,
+    baseFormData,
     formData,
     configLevel,
     formDataPreset,
