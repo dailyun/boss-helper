@@ -1,5 +1,7 @@
 import {
-  defaultSeedModelKey,
+  filteringSeedModelKey,
+  greetingSeedModelKey,
+  replySeedModelKey,
   seedEnableAiFiltering,
   seedEnableAiGreeting,
   seedEnableAiReply,
@@ -91,7 +93,7 @@ export const defaultFormData: FormData = {
   },
   aiGreeting: {
     enable: seedEnableAiGreeting,
-    model: defaultSeedModelKey,
+    model: greetingSeedModelKey,
     prompt: [
       {
         role: 'system',
@@ -127,7 +129,7 @@ export const defaultFormData: FormData = {
   },
   aiFiltering: {
     enable: seedEnableAiFiltering,
-    model: defaultSeedModelKey,
+    model: filteringSeedModelKey,
     prompt: [
       {
         role: 'system',
@@ -170,7 +172,7 @@ export const defaultFormData: FormData = {
   },
   aiReply: {
     enable: seedEnableAiReply,
-    model: defaultSeedModelKey,
+    model: replySeedModelKey,
     prompt: [{ role: 'user', content: '帮我写一个回复的提示' }],
   },
   amap: {
