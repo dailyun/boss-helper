@@ -91,11 +91,36 @@ export function animate({
 }
 let delayLoadId: number | undefined
 
+/**
+ * 反风控：投递间隔抖动强度。
+ *
+ * 上游 delay() 是精确到毫秒的固定等待 —— 服务端只要对同一 uid 的
+ * friend/add.json 请求间隔做方差/自相关统计，常数序列立刻暴露为机器。
+ * 这里给每次等待叠加一个对数正态随机系数（中位数 1.0，重尾），
+ * 让真实请求节奏产生接近人类操作的方差。
+ *
+ * 设为 0 即完全恢复上游行为。0.35 ~ 0.5 为推荐区间。
+ */
+export const DELAY_JITTER = 0.4
+
+/** 抖动系数下限/上限，防止极端抽样把单次等待拉得过长或过短 */
+const JITTER_MIN = 0.45
+const JITTER_MAX = 2.6
+
+function jitteredSeconds(s: number): number {
+  if (!DELAY_JITTER || !(s > 0)) return s
+  // 三个均匀分布之和近似正态分布，取指数得到中位数为 1 的对数正态（重尾，更像人类）
+  const gauss = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5
+  const factor = Math.exp(gauss * DELAY_JITTER * 2.2)
+  return s * Math.min(JITTER_MAX, Math.max(JITTER_MIN, factor))
+}
+
 // 延迟
 export async function delay(s: number, isStopped?: () => boolean) {
+  const seconds = jitteredSeconds(s)
   return new Promise<void>((resolve) => {
-    loader({ ms: s * 1000, isStopped, onDone: resolve })
-    setTimeout(resolve, s * 1000)
+    loader({ ms: seconds * 1000, isStopped, onDone: resolve })
+    setTimeout(resolve, seconds * 1000)
   })
 }
 
