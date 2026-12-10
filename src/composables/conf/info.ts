@@ -1,3 +1,9 @@
+import {
+  defaultSeedModelKey,
+  seedEnableAiFiltering,
+  seedEnableAiGreeting,
+  seedEnableAiReply,
+} from '@/composables/useModel/seed'
 import type { FormData } from '@/types/formData'
 
 export const defaultFormData: FormData = {
@@ -84,7 +90,8 @@ export const defaultFormData: FormData = {
     expire: 7 * 24 * 60 * 60 * 1000,
   },
   aiGreeting: {
-    enable: false,
+    enable: seedEnableAiGreeting,
+    model: defaultSeedModelKey,
     prompt: [
       {
         role: 'system',
@@ -119,7 +126,8 @@ export const defaultFormData: FormData = {
     ],
   },
   aiFiltering: {
-    enable: false,
+    enable: seedEnableAiFiltering,
+    model: defaultSeedModelKey,
     prompt: [
       {
         role: 'system',
@@ -161,7 +169,8 @@ export const defaultFormData: FormData = {
     score: 10,
   },
   aiReply: {
-    enable: false,
+    enable: seedEnableAiReply,
+    model: defaultSeedModelKey,
     prompt: [{ role: 'user', content: '帮我写一个回复的提示' }],
   },
   amap: {

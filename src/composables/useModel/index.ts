@@ -1,8 +1,10 @@
 import { ref, toRaw } from 'vue'
 
 import { counter } from '@/message'
+import { jsonClone } from '@/utils/deepmerge'
 import { logger } from '@/utils/logger'
 
+import { seededModels } from './seed'
 import type { ModelConf, ModelConfData } from './type'
 
 export * from './chatModel'
@@ -27,7 +29,19 @@ const modelData = ref<ModelConf[]>([])
 
 export const useModel = () => {
   async function init() {
-    const data = await counter.storageGet<ModelConf[]>(confModelKey, [])
+    let data = await counter.storageGet<ModelConf[]>(confModelKey, [])
+
+    // 首次使用且构建时注入了预置提供商 -> 落盘一份，之后完全由用户在 UI 里管理
+    if ((!data || data.length === 0) && seededModels.length > 0) {
+      modelData.value = jsonClone(seededModels)
+      await counter.storageSet(confModelKey, toRaw(modelData.value))
+      logger.debug(
+        'ai模型数据: 已注入构建期预置提供商',
+        modelData.value.map((m) => `${m.name} (${m.data?.model})`),
+      )
+      return
+    }
+
     logger.debug('ai模型数据', data)
     modelData.value = data.map(migrateModelConfig)
   }

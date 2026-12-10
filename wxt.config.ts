@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 
 import ui from '@nuxt/ui/vite'
@@ -9,7 +10,35 @@ import { version } from './package.json'
 
 const matches = ['*://zhipin.com/*', '*://*.zhipin.com/*']
 
+/**
+ * 本地 AI 预置配置（含 API Key）。
+ * 该文件被 .gitignore 排除；不存在时 __AI_SEED__ 注入为 null，扩展行为与上游一致。
+ */
+const AI_SEED_FILE = resolve(__dirname, 'ai-seed.local.json')
+const aiSeed = existsSync(AI_SEED_FILE)
+  ? (JSON.parse(readFileSync(AI_SEED_FILE, 'utf8')) as Record<string, unknown>)
+  : null
+
+/**
+ * 上游把官方 manifest `key` 写死在配置里，本地构建会得到与 Chrome 商店版
+ * 完全相同的扩展 ID，导致 chrome://extensions 加载失败或互相顶掉。
+ * 默认剥离 -> 本地构建获得独立 ID，可与商店版共存（存储互相隔离）。
+ * 需要复刻官方 ID 时： WXT_KEEP_EXT_KEY=1 bun run build:chrome
+ */
+const KEEP_OFFICIAL_EXT_KEY = process.env.WXT_KEEP_EXT_KEY === '1'
+
+if (aiSeed) {
+  const models = Array.isArray(aiSeed.models) ? aiSeed.models.length : 0
+  console.warn(
+    `\x1b[35m[ai-seed]\x1b[0m 已注入 ${models} 个预置模型（密钥仅存在于本地构建产物，勿分享 .output/）`,
+  )
+}
+if (!KEEP_OFFICIAL_EXT_KEY) {
+  console.warn('\x1b[33m[ext-key]\x1b[0m 已剥离官方 manifest key，本地构建将使用独立扩展 ID')
+}
+
 const extKey = (browser: string) => {
+  if (!KEEP_OFFICIAL_EXT_KEY) return {}
   const keys: Record<string, string | undefined> = {
     edge: undefined, //'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq+hJAUmfZSTB6c7QOXiU6r1JUMLM3C/CDTVolB5pU/DAkO3Y3uVh/YWWaV8m2wIrLSjN7n1CZ+zmRlO+YpUq2vZRILq8WXFePCfHe8EqVY9mjj04BqqRuttHpJqMeXl1aVbKmICKj3cNEprGzJJvaAorz0NJxD82oLXf8CMIW0MHUjvwgmNc9HTD41glvX6CzW1r4qvwl4MSdZRPVf5dmhp+CWoaAcjqEpHbu+EZV5WpfQz9XCsmBXmMAFLyBtn62Xvy86c9PntIRw8xMikqmi8lVyOgT8oSM2U8EFyMsESoT2qCQXgUf0FMtKipoNs7xM7FtdOppNylHa6jJyYdRwIDAQAB',
     chrome:
@@ -49,6 +78,7 @@ export default defineConfig({
     },
     define: {
       __APP_VERSION__: JSON.stringify(version),
+      __AI_SEED__: JSON.stringify(aiSeed),
     },
     ssr: {
       noExternal: [

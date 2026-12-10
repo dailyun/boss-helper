@@ -41,3 +41,10 @@ interface Window {
 }
 
 declare const __APP_VERSION__: string
+
+/**
+ * 构建期由 wxt.config.ts 从仓库根目录的 ai-seed.local.json 注入。
+ * 该文件含 API Key，已被 .gitignore 排除，不会进入版本库。
+ * 未提供时为 null，扩展行为与上游完全一致（需在 UI 手动配置模型）。
+ */
+declare const __AI_SEED__: import('@/composables/useModel/seed').AiSeed | null
