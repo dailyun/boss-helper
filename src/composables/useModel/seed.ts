@@ -1,4 +1,4 @@
-import type { ModelConf, ModelProtocol } from './type'
+import type { ModelAdvanced, ModelConf, ModelProtocol } from './type'
 
 export interface AiSeedModel {
   /** 服务商侧的模型 ID，例如 qwen3.8-flash */
@@ -6,6 +6,12 @@ export interface AiSeedModel {
   /** 在扩展模型列表里显示的名称 */
   name?: string
   color?: string
+  /**
+   * 按模型覆盖的请求参数，会 deep-merge 进请求体。
+   * 千问这类推理模型可用 { "body": { "enable_thinking": false } } 关闭思考：
+   * 实测同一筛选提示词下总 token 从 2912 降到 1367（-53%），评分质量无可见下降。
+   */
+  advanced?: ModelAdvanced
 }
 
 export interface AiSeed {
@@ -50,7 +56,7 @@ export const seededModels: ModelConf[] = aiSeed
         api_key: aiSeed.apiKey,
         model: m.id,
         protocol: aiSeed.protocol ?? 'openai-compatible',
-        advanced: {},
+        advanced: m.advanced ?? {},
         other: { timeout: aiSeed.timeout ?? 120000 },
       },
     }))
